@@ -1,5 +1,11 @@
 # Frequently Asked Questions about zfit in usage
 
+## General
+
+### There are many warnings and prints
+
+Most of them are from TensorFlow and are purely informational nature. You can make zfit suppress them by setting the environment variable 'ZFIT_DISABLE_TF_WARNINGS' to a true value (1, True).
+
 ## Fitting and minimization
 
 ### My fit does not converge
