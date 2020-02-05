@@ -15,7 +15,7 @@ There can be several reasons causing this issue. First thing to try is to set th
 The output is the parameter values, loss and gradients as used by the minimizer.
 
 #### step size
-Parameters have a step size. This is crucial for the minimization to be in the correct order of magnitude and defaults to something around 1e-4. Mostly for yields, this value has to be adjusted.
+Parameters have a step size. This is crucial for the minimization to be in the correct order of magnitude and defaults to something around 1e-4. Mostly for yields, this value has to be adjusted (increased).
 
 #### initial values
 
