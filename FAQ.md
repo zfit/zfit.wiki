@@ -14,14 +14,22 @@ There can be several reasons causing this issue. First thing to try is to set th
 
 The output is the parameter values, loss and gradients as used by the minimizer.
 
-#### step size
-Parameters have a step size. This is crucial for the minimization to be in the correct order of magnitude and defaults to something around 1e-4. Mostly for yields, this value has to be adjusted (increased).
-
 #### initial values
+
+*very likely*
 
 Most algorithms (Minuit,...) are _local_ optimizers. They search in the vicinity of their starting values for the minimum. It can be crucial to be not too far from the actual minimum. If in doubt, try to start very close and see if the fit converges. Then start moving away.
 
+#### step size
+
+*likely, mostly with yields involved*
+
+Parameters have a step size. This is crucial for the minimization to be in the correct order of magnitude and defaults to something around 1e-4. Mostly for yields, this value has to be adjusted (increased).
+
 #### gradient
-TensorFlow provides automatic gradients. But several reasons (py_function, simple bugs etc) can lead to failure.
+
+*unlikely, except if arbitrary Python code*
+
+TensorFlow, the underlying engine, provides automatic (~analytic) gradients. But for several reasons (e.g. if you use a `z.py_function`, or a non-gradient supported function (unlikely) etc.) can lead to a wrong gradient computation.
 Using numerical derivatives can solve this problem.
 `zfit.settings.options['numerical_grad'] = True`
