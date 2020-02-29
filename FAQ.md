@@ -1,18 +1,42 @@
 # Frequently Asked Questions about zfit in usage
 
+## Debugging
+
+To make debugging easier and make TensorFlow behave like Numpy so that breakpoints can be set and values be read out
+immediately, an environment variable (currently experimental, maybe changes name in the future!) can be set: ZFIT_EXPERIMENTAL_DO_JIT. If this is False, zfit behaves like using Numpy.
+
 ## General
 
 ### There are many warnings and prints
 
 Most of them are from TensorFlow and are purely informational nature. You can make zfit suppress them by setting the environment variable 'ZFIT_DISABLE_TF_WARNINGS' to a true value (1, ...).
 
+## Numerical problems
+
+### NaNs are produced
+NaNs are "Not a Number" and hint towards an "illegal" mathematical operation. There is a variety of reasons for this to
+happen, most commonly:
+
+#### Loss returns NaN
+Most losses (such as the Negative Log Likelihood) involve a logarithm. If a single number is negative, this will result
+in NaNs. Make sure that your PDF produces only non-negative values, also not due to numerical instabilites. The value of the loss can be obtained by `loss.value()`.
+
+#### PDF returns NaN or negative values
+
+Make sure that the PDF is defined in the right way. Try to debug using the eager flag.
+
+#### During minimization
+
+See below in `Fitting and Minimization`
+
 ## Fitting and minimization
 
 ### My fit does not converge
 
-There can be several reasons causing this issue. First thing to try is to set the verbosity of the minimizer high, e.g. to 10 (this can be done when creating the minimizer).
+There can be several reasons causing this issue. First thing to try is to set the verbosity of the minimizer high, e.g. 7 or even 10 (this can be done when creating the minimizer).
 
 The output is the parameter values, loss and gradients as used by the minimizer.
+
 
 #### initial values
 
@@ -24,12 +48,24 @@ Most algorithms (Minuit,...) are _local_ optimizers. They search in the vicinity
 
 *likely, mostly with yields involved*
 
-Parameters have a step size. This is crucial for the minimization to be in the correct order of magnitude and defaults to something around 1e-4. Mostly for yields, this value has to be adjusted (increased).
+Parameters have a step size, which should be chosen in the order of the uncertainty on that parameter. This is crucial for the minimization to be in the correct order of magnitude. Since the uncertainty is only known posterior to the fit, the step_size defaults to something around (upper_limit - lower_limit) / 1e-4. Mostly for yields, this value has to be adjusted (increased). Usually, a good value is 0.1 for normal parameters, for yield 1-10. If the minimization stops in the beginning producing
+NaNs, it is likely though that the step size was chosen _too large_, making the minimizer move into a region that
+produces NaNs
 
 #### gradient
+
+*somewhat likely with Minuit*
+
+The Minuit minimizer provides its own, internal gradient calculation. While this is usually slower, it can lead to
+more stable minimizations. To activate this, use `minimizer = Minuit(use_minuit_grad=True)`.
 
 *unlikely, except if arbitrary Python code*
 
 TensorFlow, the underlying engine, provides automatic (~analytic) gradients. But for several reasons (e.g. if you use a `z.py_function`, or a non-gradient supported function (unlikely) etc.) can lead to a wrong gradient computation.
 Using numerical derivatives can solve this problem.
 `zfit.settings.options['numerical_grad'] = True`
+
+#### 
+#### Shooting with a cannon on birds
+
+While the reason are usually finer grained, a possibility to stabilize things further is to add a penalty to the loss whenever NaNs are encountered. This behavior can be enabled with `zfit.experimental_loss_penalty_nan = True`. Feedback is very welcome!
