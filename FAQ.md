@@ -65,9 +65,14 @@ TensorFlow, the underlying engine, provides automatic (~analytic) gradients. But
 Using numerical derivatives can solve this problem.
 `zfit.settings.options['numerical_grad'] = True`
 
-#### 
 #### Shooting with a cannon on birds
 
 While the reason are usually finer grained, a possibility to stabilize things further is to add a penalty to the loss whenever NaNs are encountered. This behavior can be enabled with `zfit.experimental_loss_penalty_nan = True`. Feedback is very welcome!
 
 ## Custom PDFs and Funcs
+
+### Sampling
+
+#### PDF works, sampling odd None error
+
+Make sure that the shape is known. Before returning your value in the overriden function (e.g. `_unnormalized_pdf`), set the shape of it explicitly to the shape of the input. For example, if the data is unstacked as `a, b = z.unstack_x(x)`, the shape can be set as `probs.set_shape(a.shape)`, where `probs` is the return value of the overriden function.
