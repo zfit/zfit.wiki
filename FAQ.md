@@ -69,3 +69,5 @@ Using numerical derivatives can solve this problem.
 #### Shooting with a cannon on birds
 
 While the reason are usually finer grained, a possibility to stabilize things further is to add a penalty to the loss whenever NaNs are encountered. This behavior can be enabled with `zfit.experimental_loss_penalty_nan = True`. Feedback is very welcome!
+
+## Custom PDFs and Funcs
