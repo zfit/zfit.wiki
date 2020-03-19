@@ -69,6 +69,35 @@ Using numerical derivatives can solve this problem.
 
 While the reason are usually finer grained, a possibility to stabilize things further is to add a penalty to the loss whenever NaNs are encountered. This behavior can be enabled with `zfit.experimental_loss_penalty_nan = True`. Feedback is very welcome!
 
+## Graph and gradient modes
+
+There is a [tutorial](https://github.com/zfit/zfit-tutorials) available about run modes. Consider going through that to understand the different modes.
+
+### Which mode should I run in?
+
+
+#### Graph
+
+In general, for debugging purpose, use `graph=False`. This allows to step through and have all the numbers.
+If, on the other hand, the problem is more advanced and seems to behave differently between `graph=False` and `graph=True`, consider debugging with this two modes.
+For all other purposes, the default mode `'auto'` is best.
+
+ - Are all operations written in TF?
+ 	- yes: are they many calls with different arguments, e.g. calling the loss value once, then changing `norm_range`?
+      - yes: `graph=False` may improve the performance or cleaning regularly the cache `zfit.run.clear_graph_caches()`
+      - no: use the default `graph='auto'`
+    - no: are they wrapped within `z.py_function`?
+      - yes: default
+      - no: if they can't be wrapped (as the last possibility to consider), set `graph=False`. Furthermore, since graph mode will break this implementation,
+        consider adding a `zfit.run.assert_executing_eagerly()`.
+
+#### Gradients
+
+ - Is there any non-TensorFlow functionality that _changes_ between calls to a loss/pdf based on Python/Numpy logic?
+   For example if a shape from SciPy is used, wrapped with `z.py_function` or even in complete eager mode.
+   - no: use the autograd (or maybe an internal minimizer gradient for stability, in some cases this can be beneficial)
+   - yes: disable the autograd with `zfit.run.set_mode(autograd=False)` and maybe use an internal minimizer gradient.
+
 ## Custom PDFs and Funcs
 
 ### Sampling
