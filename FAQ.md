@@ -31,6 +31,14 @@ See below in `Fitting and Minimization`
 
 ## Fitting and minimization
 
+### Negative probabilities
+
+...that lead to NaNs in the loss. It can be because of numerical instabilities, in which case it is best to force them a small, minimal value.
+
+Other than that, "significant" negative values can be caused for example in polynomial fits. There are two possibilities:
+ - if the fit has a valid (as in no negative counts) minimum, then it should work if the initial values are close enough. zfit (by default) does push back the loss if the loss evaluates to NaN (as with negative values), so a few wrong evaluations should not matter. It is possible to (temporarily) suppress negative values in the model by setting them to a minimal small value (if self defined) and find the minimum. Then remove this limitation and fit again to find the true minimum.
+- maybe the fit actually has negative values at the minimum. If the minimizer fails, maybe make it verbose (10 prints every step) and set the params at this point, then profile the parameter and see how that looks like.
+
 ### My fit does not converge
 
 There can be several reasons causing this issue. First thing to try is to set the verbosity of the minimizer high, e.g. 7 or even 10 (this can be done when creating the minimizer).
