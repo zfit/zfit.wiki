@@ -3,7 +3,7 @@
 ## Debugging
 
 To make debugging easier and make TensorFlow behave like Numpy so that breakpoints can be set and values be read out
-immediately, an environment variable (currently experimental, maybe changes name in the future!) can be set: ZFIT_EXPERIMENTAL_DO_JIT. If this is False, zfit behaves like using Numpy.
+immediately, an environment variable (currently experimental, maybe changes name in the future!) can be set: ZFIT_DO_JIT. If this is False, zfit behaves like using Numpy.
 
 ## General
 
