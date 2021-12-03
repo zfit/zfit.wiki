@@ -71,11 +71,11 @@ more stable minimizations. To activate this, use `minimizer = Minuit(use_minuit_
 
 TensorFlow, the underlying engine, provides automatic (~analytic) gradients. But for several reasons (e.g. if you use a `z.py_function`, or a non-gradient supported function (unlikely) etc.) can lead to a wrong gradient computation.
 Using numerical derivatives can solve this problem.
-`zfit.settings.options['numerical_grad'] = True`
+`zfit.run.set_autograd_mode(False)`
 
 #### Shooting with a cannon on birds
 
-While the reason are usually finer grained, a possibility to stabilize things further is to add a penalty to the loss whenever NaNs are encountered. This behavior can be enabled with `zfit.experimental_loss_penalty_nan = True`. Feedback is very welcome!
+While the reason are usually finer grained, a possibility to stabilize things further is to add a penalty to the loss whenever NaNs are encountered. This behavior is by default enabled using the default minimizer strategy. This can be tuned however to be more or less tolerant.
 
 ## Graph and gradient modes
 
