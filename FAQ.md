@@ -31,6 +31,19 @@ See below in `Fitting and Minimization`
 
 ## Fitting and minimization
 
+### Constraints
+
+There are "two types" of constraints. The most common one are the "auxiliary measurements" that we use often to incorporate knowledge about a parameter (actually an approximation of the likelihood the parameter was obtained with); they use very often "Gaussian" constraints. The second type are equalities and inequalities, with the simplest of them being limits on parameters. Apart of the trivial case, these are constraints that can also be incorporated into the likelihood: if an equality/inequality constraint is not true, the likelihood of this is 0.
+The advantage of this is that everything is well defined. The problem arises that minimizers don't like steps given by delta or heavyside distributions (that mathematically encapsulate the (in)equalities) and using a very steep wall instead will work better.
+
+#### What about minimizer constraints?
+
+Some minimizers support some contstraints explicitly. This can help the minimization and avoid the step function but lacks a fundamental problem: the likelihood does *not* contain all of the knowledge. A solution to the minimum of $a + 2* b + 1$ looks very different if we impose additionally $a = b$. But if the latter is _not_ in the function objective in general, the minimization may works but any further steps (uncertainties, likelihood profile, coverages,...) will not be valid anymore.
+
+(a special case are equality constraints that often can be expressed as functions of parameters using `ComposedParameter`)
+
+Therefore, zfit currently doesn't use this functionality and discourages its use, instead a `SimpleLoss` with a custom created steep wall on a case-by-case basis is favorable. V2 of zfit is planned to contain objects that have more knowledge about constraints which can be optimized in the minimizer (i.e. taken into account by it).
+
 ### Negative probabilities
 
 ...that lead to NaNs in the loss. It can be because of numerical instabilities, in which case it is best to force them a small, minimal value.
